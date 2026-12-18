@@ -19,8 +19,8 @@ import pybundle
 
 # We load in two images, an image with uniform illumination for calibation
 # and an image of a USAF resolution target to demonstrate core removal
-img = np.array(Image.open("data\\bundle_colour_1.tif"))
-calibImg = np.array(Image.open("data\\bundle_colour_1_background.tif"))
+img = np.array(Image.open("..\\data\\bundle_colour_1.tif"))
+calibImg = np.array(Image.open("..\\data\\bundle_colour_1_background.tif"))
 
 
 # Parameters for reconstruction
@@ -52,10 +52,10 @@ t2 = time.perf_counter()
 print('Reconstruction (numba) took:', round(t2-t1,4),'s')
 
 # Display the cores
-#plt.figure(dpi = 600)
-#plt.imshow(calibImg, cmap='gray')
-#plt.plot(calib.coreX,calib.coreY,'.', markersize = .2, markeredgecolor="r")
-#plt.title('Core locations')
+plt.figure(dpi = 600)
+plt.imshow(calibImg, cmap='gray')
+plt.plot(calib.coreX,calib.coreY,'.', markersize = .2, markeredgecolor="r")
+plt.title('Core locations')
 
 # Display reconstructed image
 plt.figure(dpi = 300)
