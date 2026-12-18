@@ -146,7 +146,8 @@ def find_core_spacing(img):
     kernel_size = 20
     kernel = np.ones(kernel_size) / kernel_size
     radSmooth = np.convolve(rad, kernel, mode='same')
-    radDiff = np.diff(radSmooth)
+    radDiff = np.diff(radSmooth)[:-10]
+    
     
     # Find the point of fastest drop
     firstMinRange = np.round(np.shape(radDiff)[0] / 10).astype(int)

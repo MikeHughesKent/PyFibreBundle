@@ -46,35 +46,33 @@ def find_cores(img, coreSpacing):
          coreSpacing : float, estimate of the separation between cores in
                        pixels.
      """
-     # Pre-filtering helps to minimse noise and reduce efffect of
+     # Pre-filtering helps to minimse noise and reduce effect of
      # multimodal patterns
      imgF = pybundle.g_filter(img.astype('float32'), coreSpacing/5)
 
      # If a colour image, convert to greyscale by taking the maximum value across the channels
      imgF = pybundle.max_channels(imgF)
-
      imgF = (imgF / np.max(imgF) * 255).astype('uint8') 
-
+     
      # Find regional maximum by taking difference between dilated and original
      # image. Because of the way dilation works, the local maxima are not changed
      # and so these will have a value of 0
-     kernel = cv.getStructuringElement(cv.MORPH_ELLIPSE, (int(round(coreSpacing)),int(round(coreSpacing)) ))
-     kernel = cv.getStructuringElement(cv.MORPH_ELLIPSE, (3,3 ))
+     kernel = cv.getStructuringElement(cv.MORPH_ELLIPSE, (int(round(coreSpacing/2)),int(round(coreSpacing/2)) ))
 
      imgD = cv.dilate(imgF, kernel)
-     
      imgMax = 255 - (imgF - imgD)  # we need to invert the image
      
      # Just keep the maxima
      thres, imgBinary = cv.threshold(imgMax, 0,1,cv.THRESH_BINARY+cv.THRESH_OTSU)
-
+     
      # Dilation step helps deal with mode patterns which have led to multiple
      # maxima within a core, the two maxima will end up merged into one connected
      # region
-     elSize = math.ceil(coreSpacing / 3)
+     elSize = math.ceil(coreSpacing / 4)
      kernel = cv.getStructuringElement(cv.MORPH_ELLIPSE, (elSize,elSize))
      imgDil = cv.dilate(imgBinary, kernel)
-
+     
+   
      # Core centres are centroids of connected regions
      nReg, p1, p2, centroid = cv.connectedComponentsWithStats(
          imgDil, 8, cv.CV_32S)

@@ -263,6 +263,44 @@ def resample(img, factor):
     img = cv.resize(img, ( int(w * factor), int(h * factor)))
     
     return img
+
+
+
+def correct_background_offset(img, background):
+    """ Sometimes small instabilities in the imaging system can cause
+    the background image of the bundlem, used for subtraction and normalisation
+    to develop a small lateral offset over time. This function estimates the 
+    offset by cross correlation and corrects for it.
+    
+    Arguments:
+        img       : ndarray
+                    current image from system as 2D numpy array
+        background : ndarray
+                    background image to be shifted to be corrected, as 2D numpy array
+
+    Returns:
+        ndarray, corrected background image
+        tuple of (x_offset, y_offset) in pixels
+    """
+
+    # convert to 8 bit for cross correlation
+    img8 = to8bit(img)
+    background8 = to8bit(background)
+
+    # compute cross correlation
+    res = cv.matchTemplate(img8, background8, cv.TM_CCOEFF_NORMED)
+    _, _, _, max_loc = cv.minMaxLoc(res)
+
+    # compute offset from centre of image
+    x_offset = max_loc[0] - (background.shape[1] // 2)
+    y_offset = max_loc[1] - (background.shape[0] // 2)
+
+    # shift background by offset
+    M = np.float32([[1, 0, x_offset], [0, 1, y_offset]])
+    corrected_background = cv.warpAffine(background, M, (background.shape[1], background.shape[0]))
+
+    return corrected_background, (x_offset, y_offset)
+
     
     
     

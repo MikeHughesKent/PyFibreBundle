@@ -258,7 +258,6 @@ class TestReconTriInterp(unittest.TestCase):
         uniform_img = np.ones_like(self.img) * 200.0
         out = recon_tri_interp(uniform_img, self.calib, numba=False)
         # Inside the mask, values should be positive
-        plt.imshow(out)
         if self.calib.mask is not None:
             inside = self.calib.mask.astype(bool)
             self.assertTrue(np.all(extract_central(out, 20) > 0))

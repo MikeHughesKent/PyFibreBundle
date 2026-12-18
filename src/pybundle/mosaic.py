@@ -5,7 +5,6 @@ fibre bundle images.
 
 Mosaic class provides mosaicing functionality.
 
-@author: Mike Hughes, Applied Optics Group, University of Kent
 """
     
 import numpy as np
