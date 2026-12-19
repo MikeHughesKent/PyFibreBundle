@@ -311,6 +311,22 @@ class TestCropRect(unittest.TestCase):
         cropped, _ = crop_rect(img, loc)
         self.assertGreater(cropped.size, 0)
 
+    def test_new_loc_matches_center_after_clipping(self):
+        img = np.zeros((29, 41))
+        for cx, cy, expected in [
+            (3, 14, (3, 8)),     # left only
+            (20, 2, (8, 2)),     # top only
+            (3, 2, (3, 2)),      # top and left
+            (37, 25, (8, 8)),    # bottom and right
+            (20, 14, (8, 8)),    # no clipping
+        ]:
+            with self.subTest(center=(cx, cy)):
+                img.fill(0)
+                img[cy, cx] = 255
+                cropped, new_loc = crop_rect(img, (cx, cy, 8))
+                self.assertEqual(tuple(new_loc), (*expected, 8))
+                self.assertEqual(cropped[new_loc[1], new_loc[0]], 255)
+
     def test_content_preserved(self):
         """A bright pixel at a known location should appear in the cropped output."""
         img = np.zeros((200, 200))
