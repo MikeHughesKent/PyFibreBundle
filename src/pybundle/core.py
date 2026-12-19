@@ -286,7 +286,7 @@ def crop_rect(img, loc):
         
         # Correct the co-ordinates of the bundle so that they
         # are correct for new cropped image
-        newLoc = [rad,rad,loc[2]]
+        newLoc = [cx - minX, cy - minY, rad]
        
         return imgCrop, newLoc
     else:
